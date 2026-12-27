@@ -13,7 +13,7 @@ public final class Rechnen {
             double v = r.summe();
             if (r.i < r.s.length() || !Double.isFinite(v)) return "Fehler";
             if (Math.abs(v) < 1e-10) return "0";
-            return new java.math.BigDecimal(v).round(new java.math.MathContext(10))
+            return new java.math.BigDecimal(v).round(new java.math.MathContext(14))
                     .stripTrailingZeros().toPlainString();
         } catch (RuntimeException e) {
             return "Fehler";
@@ -68,6 +68,31 @@ public final class Rechnen {
         if (nimm("tan")) return Math.tan(Math.toRadians(wert()));
         int start = i;
         while (i < s.length() && (Character.isDigit(s.charAt(i)) || s.charAt(i) == '.')) i++;
-        return Double.parseDouble(s.substring(start, i));
+        double v = Double.parseDouble(s.substring(start, i));
+        if (nimm("k")) return v * 1e3;
+        if (nimm("m")) return v * 1e6;
+        if (nimm("b")) return v * 1e9;
+        return v;
+    }
+
+    /** 100000.5 wird zu 100.000,5 */
+    public static String schoen(String roh) {
+        var m = java.util.regex.Pattern.compile("(\\d+)(\\.\\d*)?").matcher(roh);
+        return m.replaceAll(t -> t.group(1).replaceAll("(?<=\\d)(?=(\\d{3})+$)", ".")
+                + (t.group(2) == null ? "" : "," + t.group(2).substring(1)));
+    }
+
+    /** Kurzform fuer grosse Zahlen, z. B. "2,5 Millionen" */
+    public static String einheit(String roh) {
+        try {
+            double v = Double.parseDouble(roh);
+            String[] namen = {"Tausend", "Mio.", "Mrd.", "Billionen", "Billiarden"};
+            int n = (int) Math.floor(Math.log10(Math.abs(v)) / 3);
+            if (n < 1) return "";
+            n = Math.min(n, namen.length);
+            return String.format(java.util.Locale.GERMANY, "%.2f %s", v / Math.pow(1000, n), namen[n - 1]);
+        } catch (NumberFormatException e) {
+            return "";
+        }
     }
 }
