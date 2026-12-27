@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "taschenrechner",
+  "version": "${version}",
+  "name": "Inventar-Taschenrechner",
+  "description": "Taschenrechner links neben dem Inventar.",
+  "environment": "client",
+  "entrypoints": { "client": ["de.rechner.TaschenrechnerClient"] },
+  "mixins": [{ "config": "taschenrechner.client.mixins.json", "environment": "client" }],
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.2", "java": ">=25", "fabric-api": "*" }
+}
